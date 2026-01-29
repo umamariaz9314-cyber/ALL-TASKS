@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Array First & Last Element Picker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 35px;
+            font-size: 15px;
+        }
+
+        .control-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(56, 239, 125, 0.4);
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .array-display {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            min-height: 100px;
+            display: none;
+        }
+
+        .array-display.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .array-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .array-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .array-item {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .array-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .array-item.highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .bracket {
+            font-size: 48px;
+            color: #667eea;
+            font-weight: 300;
+        }
+
+        .result-section {
+            background: linear-gradient(135deg, #ffeef8 0%, #e0f7ff 100%);
+            padding: 30px;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 16px;
+        }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .info-box p {
+            color: #1976d2;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .code-display {
+            background: #263238;
+            color: #aed581;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            display: none;
+        }
+
+        .code-display.show {
+            display: block;
+        }
+
+        .code-display pre {
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        .toggle-code {
+            background: #455a64;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            margin-top: 15px;
+        }
+
+        .toggle-code:hover {
+            background: #546e7a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Array Element Picker</h1>
+        <p class="subtitle">Generate random array and pick first & last elements</p>
+
+        <div class="control-section">
+            <div class="input-group">
+                <label for="arraySize">Array Size (Length)</label>
+                <input type="number" id="arraySize" value="10" min="2" max="50">
+            </div>
+            <div class="input-group">
+                <label for="minValue">Minimum Value</label>
+                <input type="number" id="minValue" value="1" min="-1000">
+            </div>
+            <div class="input-group">
+                <label for="maxValue">Maximum Value</label>
+                <input type="number" id="maxValue" value="100" min="-1000">
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button class="btn btn-primary" onclick="generateArray()">Generate Random Array</button>
+            <button class="btn btn-success" onclick="pickFirstAndLast()" id="pickBtn" disabled>Pick First & Last</button>
+        </div>
+
+        <div class="array-display" id="arrayDisplay">
+            <div class="array-title">Generated Array:</div>
+            <div class="array-content" id="arrayContent"></div>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="result-item">
+                <span class="result-label">First Element:</span>
+                <span class="result-value" id="firstElement">-</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Last Element:</span>
+                <span class="result-value" id="lastElement">-</span>
+            </div>
+
+            <button class="toggle-code" onclick="toggleCode()">Show JavaScript Code</button>
+
+            <div class="code-display" id="codeDisplay">
+                <pre id="codeContent"></pre>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <p><strong>How it works:</strong> This application generates a random array based on your specifications and provides a function to extract the first and last elements. You can customize the array size and value range.</p>
+        </div>
+    </div>
+
+    <script>
+        let generatedArray = [];
+
+        // Function to generate random array
+        function generateArray() {
+            const size = parseInt(document.getElementById('arraySize').value);
+            const minValue = parseInt(document.getElementById('minValue').value);
+            const maxValue = parseInt(document.getElementById('maxValue').value);
+
+            // Validation
+            if (size < 2) {
+                alert('Array size must be at least 2!');
+                return;
+            }
+
+            if (minValue >= maxValue) {
+                alert('Maximum value must be greater than minimum value!');
+                return;
+            }
+
+            // Generate random array
+            generatedArray = [];
+            for (let i = 0; i < size; i++) {
+                const randomNum = Math.floor(Math.random() * (maxValue - minValue + 1)) + minValue;
+                generatedArray.push(randomNum);
+            }
+
+            displayArray();
+            document.getElementById('pickBtn').disabled = false;
+            document.getElementById('resultSection').classList.remove('show');
+        }
+
+        // Function to display array
+        function displayArray() {
+            const arrayContent = document.getElementById('arrayContent');
+            arrayContent.innerHTML = '';
+
+            // Add opening bracket
+            const openBracket = document.createElement('span');
+            openBracket.className = 'bracket';
+            openBracket.textContent = '[';
+            arrayContent.appendChild(openBracket);
+
+            // Add array items
+            generatedArray.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'array-item';
+                itemDiv.textContent = item;
+                itemDiv.id = `item-${index}`;
+                arrayContent.appendChild(itemDiv);
+
+                // Add comma if not last item
+                if (index < generatedArray.length - 1) {
+                    const comma = document.createElement('span');
+                    comma.textContent = ',';
+                    comma.style.fontSize = '24px';
+                    comma.style.color = '#999';
+                    arrayContent.appendChild(comma);
+                }
+            });
+
+            // Add closing bracket
+            const closeBracket = document.createElement('span');
+            closeBracket.className = 'bracket';
+            closeBracket.textContent = ']';
+            arrayContent.appendChild(closeBracket);
+
+            document.getElementById('arrayDisplay').classList.add('show');
+        }
+
+        // Function to pick first and last elements
+        function pickFirstAndLast() {
+            if (generatedArray.length === 0) {
+                alert('Please generate an array first!');
+                return;
+            }
+
+            // Get first and last elements
+            const firstElement = generatedArray[0];
+            const lastElement = generatedArray[generatedArray.length - 1];
+
+            // Highlight first and last items
+            document.querySelectorAll('.array-item').forEach(item => {
+                item.classList.remove('highlight');
+            });
+
+            document.getElementById('item-0').classList.add('highlight');
+            document.getElementById(`item-${generatedArray.length - 1}`).classList.add('highlight');
+
+            // Display results
+            document.getElementById('firstElement').textContent = firstElement;
+            document.getElementById('lastElement').textContent = lastElement;
+            document.getElementById('resultSection').classList.add('show');
+
+            // Update code display
+            updateCodeDisplay(firstElement, lastElement);
+        }
+
+        // Function to update code display
+        function updateCodeDisplay(first, last) {
+            const codeContent = `// Generated Array
+const myArray = [${generatedArray.join(', ')}];
+
+// Function to pick first and last elements
+function pickFirstAndLast(arr) {
+    const firstElement = arr[0];
+    const lastElement = arr[arr.length - 1];
+    
+    return {
+        first: firstElement,
+        last: lastElement
+    };
+}
+
+// Call the function
+const result = pickFirstAndLast(myArray);
+
+console.log("First Element:", result.first);  // ${first}
+console.log("Last Element:", result.last);    // ${last}`;
+
+            document.getElementById('codeContent').textContent = codeContent;
+        }
+
+        // Function to toggle code display
+        function toggleCode() {
+            const codeDisplay = document.getElementById('codeDisplay');
+            const toggleBtn = event.target;
+            
+            if (codeDisplay.classList.contains('show')) {
+                codeDisplay.classList.remove('show');
+                toggleBtn.textContent = 'Show JavaScript Code';
+            } else {
+                codeDisplay.classList.add('show');
+                toggleBtn.textContent = 'Hide JavaScript Code';
+            }
+        }
+
+        // Generate initial array on page load
+        window.onload = function() {
+            generateArray();
+        };
+    </script>
+</body>
+</html>

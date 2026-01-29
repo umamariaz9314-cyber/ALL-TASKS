@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next Number Finder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url('https://images.unsplash.com/photo-1635070041078-e363dbe005cb?q=80&w=2070');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 0;
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background-color: #e0e0e0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .tab.active {
+            background-color: #FF6B6B;
+            color: white;
+        }
+
+        .tab:hover {
+            background-color: #d0d0d0;
+        }
+
+        .tab.active:hover {
+            background-color: #ff5252;
+        }
+
+        .scenario {
+            display: none;
+        }
+
+        .scenario.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #FF6B6B;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #FF6B6B;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #ff5252;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: rgba(249, 249, 249, 0.8);
+            backdrop-filter: blur(5px);
+            border-radius: 5px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .result-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #FF6B6B;
+            margin-bottom: 10px;
+        }
+
+        .result-info {
+            font-size: 13px;
+            color: #777;
+            line-height: 1.6;
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+
+            .result-value {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Next Number Finder</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('array')">Array Scenario</button>
+            <button class="tab" onclick="switchTab('single')">Single Value</button>
+        </div>
+
+        <!-- Scenario 1: Array -->
+        <div id="arrayScenario" class="scenario active">
+            <div class="input-group">
+                <label for="arrayInput">Enter Array (comma-separated)</label>
+                <input type="text" id="arrayInput" placeholder="e.g., 10, 20, 30, 40, 50">
+                <div class="hint">Enter numbers separated by commas</div>
+                <div class="error" id="arrayError">Please enter a valid array</div>
+            </div>
+
+            <div class="input-group">
+                <label for="targetNumber">Find Number Next To</label>
+                <input type="number" id="targetNumber" placeholder="e.g., 30" step="any">
+                <div class="error" id="targetError">Please enter a valid number</div>
+            </div>
+
+            <button onclick="findNextInArray()">Find Next Number</button>
+
+            <div class="result" id="arrayResult">
+                <div class="result-title">Next Number:</div>
+                <div class="result-value" id="arrayResultValue">-</div>
+                <div class="result-info" id="arrayResultInfo"></div>
+            </div>
+        </div>
+
+        <!-- Scenario 2: Single Value -->
+        <div id="singleScenario" class="scenario">
+            <div class="input-group">
+                <label for="singleInput">Enter a Number</label>
+                <input type="text" id="singleInput" placeholder="e.g., 5 or 3.7">
+                <div class="hint">Enter an integer or float</div>
+                <div class="error" id="singleError">Please enter a valid number</div>
+            </div>
+
+            <button onclick="findNextNumber()">Find Next Number</button>
+
+            <div class="result" id="singleResult">
+                <div class="result-title">Next Number:</div>
+                <div class="result-value" id="singleResultValue">-</div>
+                <div class="result-info" id="singleResultInfo"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            // Update tab buttons
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update scenarios
+            const scenarios = document.querySelectorAll('.scenario');
+            scenarios.forEach(s => s.classList.remove('active'));
+            
+            if (tab === 'array') {
+                document.getElementById('arrayScenario').classList.add('active');
+            } else {
+                document.getElementById('singleScenario').classList.add('active');
+            }
+
+            // Hide results
+            document.getElementById('arrayResult').classList.remove('show');
+            document.getElementById('singleResult').classList.remove('show');
+        }
+
+        function findNextInArray() {
+            const arrayInput = document.getElementById('arrayInput').value;
+            const targetNumber = parseFloat(document.getElementById('targetNumber').value);
+            const arrayError = document.getElementById('arrayError');
+            const targetError = document.getElementById('targetError');
+            const resultDiv = document.getElementById('arrayResult');
+            const resultValue = document.getElementById('arrayResultValue');
+            const resultInfo = document.getElementById('arrayResultInfo');
+
+            // Reset errors
+            arrayError.classList.remove('show');
+            targetError.classList.remove('show');
+
+            // Validate array input
+            if (!arrayInput.trim()) {
+                arrayError.classList.add('show');
+                resultDiv.classList.remove('show');
+                return;
+            }
+
+            // Parse array
+            const arr = arrayInput.split(',').map(item => parseFloat(item.trim()));
+            
+            // Check if array is valid
+            if (arr.some(isNaN)) {
+                arrayError.textContent = 'Please enter valid numbers in the array';
+                arrayError.classList.add('show');
+                resultDiv.classList.remove('show');
+                return;
+            }
+
+            // Validate target number
+            if (isNaN(targetNumber)) {
+                targetError.classList.add('show');
+                resultDiv.classList.remove('show');
+                return;
+            }
+
+            // Find the index of target number
+            const index = arr.indexOf(targetNumber);
+
+            if (index === -1) {
+                resultValue.textContent = 'Not Found';
+                resultInfo.textContent = `The number ${targetNumber} was not found in the array.`;
+                resultDiv.classList.add('show');
+                return;
+            }
+
+            if (index === arr.length - 1) {
+                resultValue.textContent = 'No Next Number';
+                resultInfo.textContent = `${targetNumber} is the last element in the array.`;
+                resultDiv.classList.add('show');
+                return;
+            }
+
+            const nextNumber = arr[index + 1];
+            resultValue.textContent = nextNumber;
+            resultInfo.textContent = `Found ${targetNumber} at index ${index}. The next number at index ${index + 1} is ${nextNumber}.`;
+            resultDiv.classList.add('show');
+        }
+
+        function findNextNumber() {
+            const input = document.getElementById('singleInput').value;
+            const errorDiv = document.getElementById('singleError');
+            const resultDiv = document.getElementById('singleResult');
+            const resultValue = document.getElementById('singleResultValue');
+            const resultInfo = document.getElementById('singleResultInfo');
+
+            errorDiv.classList.remove('show');
+
+            const num = parseFloat(input);
+
+            if (isNaN(num)) {
+                errorDiv.classList.add('show');
+                resultDiv.classList.remove('show');
+                return;
+            }
+
+            let nextNum;
+            let numberType;
+            let info;
+
+            // Check if number is integer or float
+            if (Number.isInteger(num)) {
+                // Integer: next number is current + 1
+                nextNum = num + 1;
+                numberType = 'Integer';
+                info = `You entered an integer (${num}). The next integer is ${nextNum}.`;
+            } else {
+                // Float: add smallest increment (0.1)
+                nextNum = (num + 0.1).toFixed(1);
+                numberType = 'Float';
+                info = `You entered a float (${num}). The next number with 1 decimal place is ${nextNum}.`;
+            }
+
+            resultValue.textContent = nextNum;
+            resultInfo.innerHTML = `<strong>Type:</strong> ${numberType}<br>${info}`;
+            resultDiv.classList.add('show');
+        }
+
+        // Enter key support
+        document.getElementById('targetNumber').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') findNextInArray();
+        });
+
+        document.getElementById('singleInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') findNextNumber();
+        });
+
+        // Clear errors on input
+        document.getElementById('arrayInput').addEventListener('input', function() {
+            document.getElementById('arrayError').classList.remove('show');
+        });
+
+        document.getElementById('targetNumber').addEventListener('input', function() {
+            document.getElementById('targetError').classList.remove('show');
+        });
+
+        document.getElementById('singleInput').addEventListener('input', function() {
+            document.getElementById('singleError').classList.remove('show');
+        });
+    </script>
+</body>
+</html>

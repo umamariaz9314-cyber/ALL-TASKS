@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Name Capitalizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url('imgs/book.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 0;
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #9C27B0;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #9C27B0;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #7B1FA2;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: rgba(249, 249, 249, 0.8);
+            backdrop-filter: blur(5px);
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #9C27B0;
+            margin-bottom: 10px;
+        }
+
+        .result-info {
+            font-size: 13px;
+            color: #777;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .error {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .warning.show {
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+
+            .result-value {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Name Capitalizer</h1>
+        
+        <div class="input-group">
+            <label for="nameInput">Enter Your Name (lowercase only)</label>
+            <input type="text" id="nameInput" placeholder="e.g., john">
+            <div class="hint">Please enter your name in lowercase letters only</div>
+            <div class="error" id="error">Please enter a valid name in lowercase</div>
+            <div class="warning" id="warning">⚠️ Your input contains uppercase letters. Converting to lowercase first...</div>
+        </div>
+
+        <button onclick="capitalizeName()">Capitalize Name</button>
+
+        <div class="result" id="result">
+            <div class="result-label">Capitalized Name:</div>
+            <div class="result-value" id="resultValue">-</div>
+            <div class="result-info" id="resultInfo"></div>
+        </div>
+    </div>
+
+    <script>
+        function capitalizeName() {
+            const nameInput = document.getElementById('nameInput');
+            const resultDiv = document.getElementById('result');
+            const resultValue = document.getElementById('resultValue');
+            const resultInfo = document.getElementById('resultInfo');
+            const errorDiv = document.getElementById('error');
+            const warningDiv = document.getElementById('warning');
+            
+            let name = nameInput.value.trim();
+            
+            // Reset messages
+            errorDiv.classList.remove('show');
+            warningDiv.classList.remove('show');
+            
+            // Validate input
+            if (name === '') {
+                errorDiv.textContent = 'Please enter a name';
+                errorDiv.classList.add('show');
+                resultDiv.classList.remove('show');
+                return;
+            }
+            
+            // Check if name contains only letters and spaces
+            if (!/^[a-zA-Z\s]+$/.test(name)) {
+                errorDiv.textContent = 'Name should contain only letters';
+                errorDiv.classList.add('show');
+                resultDiv.classList.remove('show');
+                return;
+            }
+            
+            // Check if name has uppercase letters
+            const hasUppercase = /[A-Z]/.test(name);
+            if (hasUppercase) {
+                warningDiv.classList.add('show');
+                name = name.toLowerCase(); // Convert to lowercase first
+            }
+            
+            // Capitalize first letter of each word
+            const capitalizedName = name
+                .split(' ')
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(' ');
+            
+            // Display result
+            resultValue.textContent = capitalizedName;
+            
+            if (name.includes(' ')) {
+                resultInfo.innerHTML = `<strong>Original:</strong> ${name}<br><strong>Capitalized:</strong> ${capitalizedName}<br><em>Each word's first letter has been capitalized</em>`;
+            } else {
+                resultInfo.innerHTML = `<strong>Original:</strong> ${name}<br><strong>Capitalized:</strong> ${capitalizedName}`;
+            }
+            
+            resultDiv.classList.add('show');
+        }
+
+        // Enter key support
+        document.getElementById('nameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                capitalizeName();
+            }
+        });
+
+        // Clear messages on input
+        document.getElementById('nameInput').addEventListener('input', function() {
+            document.getElementById('error').classList.remove('show');
+            document.getElementById('warning').classList.remove('show');
+        });
+
+        // Convert to lowercase while typing (optional enforcement)
+        document.getElementById('nameInput').addEventListener('input', function(e) {
+            const cursorPosition = e.target.selectionStart;
+            const hasUppercase = /[A-Z]/.test(e.target.value);
+            
+            if (hasUppercase) {
+                document.getElementById('warning').classList.add('show');
+            }
+        });
+    </script>
+</body>
+</html>

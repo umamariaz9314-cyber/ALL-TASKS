@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Addition Calculator with Event Handling</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 25px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .calculator-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 35px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .input-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3436;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px 20px;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            outline: none;
+            background: white;
+            color: #2d3436;
+        }
+
+        input[type="number"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        input[type="number"]::placeholder {
+            color: #bdc3c7;
+            font-weight: 400;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .operator {
+            font-size: 36px;
+            color: #667eea;
+            font-weight: 700;
+            text-align: center;
+            min-width: 40px;
+        }
+
+        .equals {
+            font-size: 36px;
+            color: #764ba2;
+            font-weight: 700;
+            text-align: center;
+            min-width: 40px;
+        }
+
+        #result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: 3px solid transparent;
+            cursor: not-allowed;
+        }
+
+        #result:focus {
+            border-color: transparent;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.3);
+        }
+
+        .info-section {
+            background: #e8f4f8;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #3498db;
+        }
+
+        .info-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-section h3::before {
+            content: "ℹ️";
+            font-size: 22px;
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-list li {
+            padding: 8px 0;
+            color: #34495e;
+            font-size: 14px;
+            line-height: 1.6;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .info-list li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #3498db;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .event-indicator {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            background: #2ecc71;
+            border-radius: 50%;
+            border: 3px solid white;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s ease;
+        }
+
+        .event-indicator.active {
+            opacity: 1;
+            transform: scale(1);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.7;
+            }
+        }
+
+        .highlight-nan {
+            animation: highlightNaN 0.5s ease;
+        }
+
+        @keyframes highlightNaN {
+            0%, 100% {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            }
+            50% {
+                background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            }
+        }
+
+        .highlight-result {
+            animation: highlightResult 0.5s ease;
+        }
+
+        @keyframes highlightResult {
+            0%, 100% {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            }
+            50% {
+                background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Addition Calculator</h1>
+        <p class="subtitle">Using Event Handling - Type numbers in the first two boxes and see the magic! ✨</p>
+
+        <div class="calculator-box">
+            <div class="input-row">
+                <div class="input-wrapper">
+                    <label for="number1">First Number</label>
+                    <input type="number" id="number1" placeholder="Enter first number">
+                    <div class="event-indicator" id="indicator1"></div>
+                </div>
+            </div>
+
+            <div class="input-row">
+                <div class="operator">+</div>
+            </div>
+
+            <div class="input-row">
+                <div class="input-wrapper">
+                    <label for="number2">Second Number</label>
+                    <input type="number" id="number2" placeholder="Enter second number">
+                    <div class="event-indicator" id="indicator2"></div>
+                </div>
+            </div>
+
+            <div class="input-row">
+                <div class="equals">=</div>
+            </div>
+
+            <div class="input-row">
+                <div class="input-wrapper">
+                    <label for="result">Result</label>
+                    <input type="text" id="result" placeholder="Result will appear here" readonly>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>How it Works</h3>
+            <ul class="info-list">
+                <li><strong>Step 1:</strong> Enter a number in the first text box → Result shows <strong>NaN</strong> (Not a Number)</li>
+                <li><strong>Step 2:</strong> Enter a number in the second text box → Result displays the <strong>sum</strong></li>
+                <li><strong>Event Handling:</strong> Uses <code>oninput</code> events to detect changes in real-time</li>
+                <li><strong>Logic:</strong> Calculates only when both inputs have valid numbers</li>
+            </ul>
+            <span class="badge">Live Event Handling Demo</span>
+        </div>
+    </div>
+
+    <script>
+        // Get input elements
+        const number1Input = document.getElementById('number1');
+        const number2Input = document.getElementById('number2');
+        const resultInput = document.getElementById('result');
+        const indicator1 = document.getElementById('indicator1');
+        const indicator2 = document.getElementById('indicator2');
+
+        // Function to calculate and display result
+        function calculateAddition() {
+            // Get values from input fields
+            const value1 = number1Input.value;
+            const value2 = number2Input.value;
+
+            // Parse values to integers
+            const num1 = parseInt(value1);
+            const num2 = parseInt(value2);
+
+            // Check if first number exists but second doesn't
+            if (value1 !== '' && value2 === '') {
+                // Show NaN when only first input is filled
+                resultInput.value = 'NaN';
+                resultInput.classList.add('highlight-nan');
+                setTimeout(() => {
+                    resultInput.classList.remove('highlight-nan');
+                }, 500);
+            }
+            // Check if both inputs have values
+            else if (value1 !== '' && value2 !== '') {
+                // Calculate and display the sum
+                const sum = num1 + num2;
+                resultInput.value = sum;
+                resultInput.classList.add('highlight-result');
+                setTimeout(() => {
+                    resultInput.classList.remove('highlight-result');
+                }, 500);
+            }
+            // If both are empty
+            else {
+                resultInput.value = '';
+            }
+        }
+
+        // Event handler for first input
+        number1Input.addEventListener('input', function() {
+            console.log('Event fired on First Input: ' + this.value);
+            
+            // Show event indicator
+            indicator1.classList.add('active');
+            setTimeout(() => {
+                indicator1.classList.remove('active');
+            }, 1500);
+
+            // Calculate result
+            calculateAddition();
+        });
+
+        // Event handler for second input
+        number2Input.addEventListener('input', function() {
+            console.log('Event fired on Second Input: ' + this.value);
+            
+            // Show event indicator
+            indicator2.classList.add('active');
+            setTimeout(() => {
+                indicator2.classList.remove('active');
+            }, 1500);
+
+            // Calculate result
+            calculateAddition();
+        });
+
+        // Alternative approach using oninput attribute (commented out, but you can use this instead)
+        /*
+        number1Input.oninput = function() {
+            console.log('Event fired on First Input: ' + this.value);
+            calculateAddition();
+        };
+
+        number2Input.oninput = function() {
+            console.log('Event fired on Second Input: ' + this.value);
+            calculateAddition();
+        };
+        */
+
+        // Additional event listeners for demonstration
+        number1Input.addEventListener('focus', function() {
+            console.log('First input focused');
+        });
+
+        number2Input.addEventListener('focus', function() {
+            console.log('Second input focused');
+        });
+
+        number1Input.addEventListener('blur', function() {
+            console.log('First input lost focus');
+        });
+
+        number2Input.addEventListener('blur', function() {
+            console.log('Second input lost focus');
+        });
+    </script>
+</body>
+</html>
